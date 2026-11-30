@@ -3,3 +3,10 @@ rh-nautica/audio/*.wav
 out/rh-nautica/*
 !out/rh-nautica/RH_Mecanica_Nautica_divulgacao.mp4
 !out/rh-nautica/poster_9x16.png
+rh-nautica-v2/audio/*.wav
+rh-nautica-v2/assets/raw/
+out/rh-nautica-v2/*
+!out/rh-nautica-v2/RH_Mecanica_Nautica_v2.mp4
+!out/rh-nautica-v2/poster_9x16.png
+!out/rh-nautica-v2/legenda_capcut.srt
+!out/rh-nautica-v2/legenda_post.txt
