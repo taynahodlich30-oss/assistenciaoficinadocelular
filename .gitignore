@@ -10,3 +10,7 @@ out/rh-nautica-v2/*
 !out/rh-nautica-v2/poster_9x16.png
 !out/rh-nautica-v2/legenda_capcut.srt
 !out/rh-nautica-v2/legenda_post.txt
+diogo-sobral/audio/*.wav
+out/diogo-sobral/*
+!out/diogo-sobral/Siga_Diogo_Sobral.mp4
+!out/diogo-sobral/poster_9x16.png
