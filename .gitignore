@@ -1,0 +1,5 @@
+# motion-reel: generated audio and render intermediates
+rh-nautica/audio/*.wav
+out/rh-nautica/*
+!out/rh-nautica/RH_Mecanica_Nautica_divulgacao.mp4
+!out/rh-nautica/poster_9x16.png
