@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo ACS Pirapozinho</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#5d6678;--line:#e2e5eb;
+  --brand:#0f7a5c;--brand-soft:#e3f4ee;--ok:#1d8a4e;--ok-soft:#e4f5ea;--bad:#c0392b;--bad-soft:#fbe9e7;--warn:#b7791f;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b;--card:#1b2029;--text:#e8ebf1;--muted:#9aa3b5;--line:#2c3340;
+  --brand:#3cc796;--brand-soft:#173a2f;--ok:#4ccf83;--ok-soft:#173a26;--bad:#ff7a6b;--bad-soft:#3d1f1b;--warn:#e6b450;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);padding:6px 8px;position:sticky;top:0;z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:8px;font:inherit;font-size:.92rem;cursor:pointer}
+nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+h3{font-size:1rem;margin:16px 0 6px}
+.big{font-size:2.2rem;font-weight:700;color:var(--brand);line-height:1.1}
+.muted{color:var(--muted);font-size:.9rem}
+.btn{display:inline-block;border:0;background:var(--brand);color:#fff;padding:11px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}
+.btn.sec{background:var(--brand-soft);color:var(--brand)}
+.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.subj{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:var(--text)}
+.subj b{display:block}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.q{font-size:1.05rem;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:12px;margin:8px 0;font:inherit;cursor:pointer}
+.opt b{color:var(--muted);margin-right:6px}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.exp{border-left:4px solid var(--brand);background:var(--brand-soft);padding:10px 12px;border-radius:6px;margin-top:10px}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:20px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.dots span{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.72rem;border:1px solid var(--line);cursor:pointer}
+.dots span.a{background:var(--brand-soft);border-color:var(--brand)}
+.dots span.cur{outline:2px solid var(--brand)}
+ul.res li{margin:4px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.plan li{margin:6px 0}
+.plan li.today{font-weight:700;color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Estudo ACS · Pirapozinho</h1>
+  <p>Agente Comunitário de Saúde · prova em 13/12/2026</p>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+
+<script>
+// ===================== BANCO DE QUESTÕES =====================
+// m: matéria | q: pergunta | o: alternativas | a: índice da correta | e: explicação
+const MATERIAS = {
+  sus:  "SUS e Legislação",
+  acs:  "Trabalho do ACS",
+  saude:"Saúde e Prevenção",
+  port: "Português",
+  mat:  "Matemática"
+};
+const Q = [
+// ---------- SUS e Legislação ----------
+{m:"sus",q:"Segundo o art. 196 da Constituição Federal de 1988, a saúde é:",o:["Direito de quem contribui com a Previdência Social","Direito de todos e dever do Estado","Responsabilidade exclusiva dos municípios","Dever da família e direito do Estado"],a:1,e:"Art. 196: \"A saúde é direito de todos e dever do Estado, garantido mediante políticas sociais e econômicas...\". Não depende de contribuição."},
+{m:"sus",q:"A Lei nº 8.080/1990 dispõe principalmente sobre:",o:["A participação da comunidade e as transferências de recursos do SUS","As condições para promoção, proteção e recuperação da saúde e a organização e funcionamento dos serviços","As atribuições exclusivas do Agente Comunitário de Saúde","O Estatuto da Pessoa Idosa"],a:1,e:"A Lei 8.080/90 é a Lei Orgânica da Saúde: trata da promoção, proteção e recuperação da saúde e da organização e funcionamento dos serviços."},
+{m:"sus",q:"A Lei nº 8.142/1990 trata:",o:["Da participação da comunidade na gestão do SUS e das transferências intergovernamentais de recursos","Da criação do Programa Saúde da Família","Do piso salarial dos agentes comunitários","Da vigilância sanitária de alimentos"],a:0,e:"Lei 8.142/90 = participação da comunidade (Conselhos e Conferências) + transferências de recursos financeiros entre os governos."},
+{m:"sus",q:"São instâncias colegiadas do SUS previstas na Lei nº 8.142/1990:",o:["Ministério da Saúde e Secretarias","Conferência de Saúde e Conselho de Saúde","Câmara Municipal e Assembleia Legislativa","Unidade Básica e Hospital"],a:1,e:"Cada esfera de governo conta com a Conferência de Saúde e o Conselho de Saúde."},
+{m:"sus",q:"De acordo com a Lei 8.142/1990, a Conferência de Saúde se reúne:",o:["Todo ano","A cada 2 anos","A cada 4 anos","A cada 5 anos"],a:2,e:"A Conferência de Saúde reúne-se a cada 4 anos para avaliar a situação de saúde e propor diretrizes."},
+{m:"sus",q:"O Conselho de Saúde tem caráter:",o:["Temporário e consultivo","Permanente e deliberativo","Temporário e deliberativo","Permanente e apenas informativo"],a:1,e:"O Conselho de Saúde é permanente e deliberativo, composto por governo, prestadores, profissionais de saúde e usuários."},
+{m:"sus",q:"Nos Conselhos e Conferências de Saúde, a representação dos usuários é:",o:["Minoritária","Paritária em relação ao conjunto dos demais segmentos","Indicada pelo prefeito","Inexistente"],a:1,e:"Os usuários ocupam 50% das vagas; os outros 50% são divididos entre os demais segmentos (paridade)."},
+{m:"sus",q:"O princípio da UNIVERSALIDADE significa:",o:["Atendimento apenas para quem tem carteira de trabalho","Acesso aos serviços de saúde em todos os níveis de assistência para todas as pessoas","Tratar desigualmente os desiguais","Que cada município decide sozinho"],a:1,e:"Universalidade: todas as pessoas têm direito ao acesso aos serviços de saúde, sem discriminação."},
+{m:"sus",q:"O princípio que entende a pessoa como um todo, articulando ações preventivas e curativas, individuais e coletivas, em todos os níveis de complexidade, é a:",o:["Integralidade","Universalidade","Regionalização","Hierarquização"],a:0,e:"Integralidade = conjunto articulado e contínuo de ações preventivas e curativas em todos os níveis."},
+{m:"sus",q:"\"Tratar desigualmente os desiguais, investindo mais onde a necessidade é maior\" define o princípio da:",o:["Universalidade","Equidade","Descentralização","Participação popular"],a:1,e:"Equidade busca diminuir desigualdades, priorizando quem mais precisa."},
+{m:"sus",q:"É uma diretriz ORGANIZATIVA do SUS:",o:["Lucro dos serviços","Descentralização político-administrativa, com direção única em cada esfera de governo","Centralização no governo federal","Atendimento só de urgência"],a:1,e:"Diretrizes organizativas: descentralização, regionalização, hierarquização e participação da comunidade."},
+{m:"sus",q:"Segundo a Constituição, as instituições privadas podem participar do SUS:",o:["De forma complementar, com preferência para entidades filantrópicas e sem fins lucrativos","Em substituição total ao serviço público","Somente se tiverem fins lucrativos","Nunca"],a:0,e:"CF art. 199, §1º: participação complementar, por contrato ou convênio, com preferência para filantrópicas e sem fins lucrativos."},
+{m:"sus",q:"Segundo a Lei 8.080/90, são fatores determinantes e condicionantes da saúde, ENTRE OUTROS:",o:["Apenas a genética","Alimentação, moradia, saneamento básico, meio ambiente, trabalho, renda, educação, transporte e lazer","Somente o acesso a hospitais","Apenas a prática de esportes"],a:1,e:"Art. 3º: saúde depende de vários fatores sociais — alimentação, moradia, saneamento, renda, educação, lazer etc."},
+{m:"sus",q:"A vigilância epidemiológica, segundo a Lei 8.080/90, é:",o:["A fiscalização de bares e restaurantes","O conjunto de ações que proporcionam conhecimento, detecção ou prevenção de mudanças nos fatores determinantes da saúde, para recomendar medidas de prevenção e controle das doenças","A compra de medicamentos","O atendimento de emergência"],a:1,e:"Vigilância epidemiológica acompanha as doenças e seus fatores para recomendar medidas de prevenção e controle. Fiscalizar estabelecimentos é vigilância SANITÁRIA."},
+{m:"sus",q:"A fiscalização de produtos, alimentos e estabelecimentos que podem trazer riscos à saúde é atribuição da:",o:["Vigilância sanitária","Vigilância epidemiológica","Ouvidoria","Atenção terciária"],a:0,e:"Vigilância sanitária elimina, diminui ou previne riscos à saúde ligados a produtos, serviços e ambiente."},
+{m:"sus",q:"A porta de entrada preferencial do SUS é:",o:["O pronto-socorro","O hospital de alta complexidade","A Atenção Básica / Atenção Primária (UBS e Saúde da Família)","A farmácia"],a:2,e:"A PNAB define a Atenção Básica como porta de entrada preferencial e centro de comunicação da rede."},
+{m:"sus",q:"A Lei nº 11.350/2006 regulamenta as atividades de:",o:["Enfermeiros e médicos","Agentes Comunitários de Saúde e Agentes de Combate às Endemias","Conselheiros tutelares","Farmacêuticos"],a:1,e:"Lei 11.350/2006 (alterada pela Lei 13.595/2018) regulamenta ACS e ACE."},
+{m:"sus",q:"Segundo a Constituição (art. 198, §4º), os ACS e ACE são admitidos por meio de:",o:["Indicação política","Processo seletivo público","Sorteio","Contrato verbal"],a:1,e:"Os gestores locais podem admitir ACS e ACE por processo seletivo público, de acordo com a natureza e complexidade das atribuições."},
+{m:"sus",q:"Para exercer a atividade de ACS, um dos requisitos da Lei 11.350/2006 é:",o:["Residir na área da comunidade em que atuar, desde a data de publicação do edital do processo seletivo","Ter curso superior em enfermagem","Ter mais de 25 anos","Ter carteira de motorista"],a:0,e:"Requisitos: residir na área desde a publicação do edital, concluir curso de formação inicial (mínimo 40 h) e ter ensino médio completo."},
+{m:"sus",q:"A carga horária de trabalho do ACS prevista na Lei 11.350/2006 (com alterações da Lei 13.595/2018) é de:",o:["20 horas semanais","30 horas semanais","40 horas semanais","44 horas semanais"],a:2,e:"A jornada é de 40 horas semanais, integralmente dedicadas às ações e serviços de promoção da saúde e vigilância."},
+{m:"sus",q:"Pela Emenda Constitucional nº 120/2022, o vencimento dos ACS e ACE não pode ser inferior a:",o:["1 salário mínimo","1,5 salário mínimo","2 salários mínimos","3 salários mínimos"],a:2,e:"A EC 120/2022 fixou o piso dos ACS e ACE em, no mínimo, 2 salários mínimos, pago com recursos da União."},
+{m:"sus",q:"O curso de formação inicial exigido para o ACS tem carga horária mínima de:",o:["20 horas","40 horas","80 horas","120 horas"],a:1,e:"Lei 11.350/2006: curso introdutório de formação inicial com carga horária mínima de 40 horas."},
+// ---------- Trabalho do ACS / Atenção Básica ----------
+{m:"acs",q:"Segundo a PNAB (2017), cada ACS deve acompanhar no máximo:",o:["350 pessoas","500 pessoas","750 pessoas","1.200 pessoas"],a:2,e:"PNAB 2017: número de ACS suficiente para cobrir 100% da população, com no máximo 750 pessoas por agente."},
+{m:"acs",q:"A composição mínima da equipe de Saúde da Família (eSF) é:",o:["Médico, enfermeiro, auxiliar ou técnico de enfermagem e ACS","Apenas médico e enfermeiro","Dentista e farmacêutico","Psicólogo e assistente social"],a:0,e:"eSF mínima: médico, enfermeiro, auxiliar/técnico de enfermagem e agentes comunitários de saúde. Saúde bucal pode ser acrescentada."},
+{m:"acs",q:"A área de atuação de cada ACS dentro do território da equipe chama-se:",o:["Distrito","Microárea","Macrorregião","Setor censitário"],a:1,e:"O território da equipe é dividido em microáreas; cada ACS é responsável por uma microárea."},
+{m:"acs",q:"É atribuição do ACS:",o:["Prescrever medicamentos","Cadastrar todas as pessoas de sua microárea e manter os cadastros atualizados","Realizar cirurgias simples","Aplicar anestesia"],a:1,e:"Cadastrar e manter atualizado o cadastro das famílias é atribuição central do ACS (PNAB)."},
+{m:"acs",q:"A principal ferramenta de trabalho do ACS para conhecer a realidade das famílias é:",o:["A visita domiciliar","O raio-X","A cirurgia","O exame de sangue"],a:0,e:"A visita domiciliar permite criar vínculo, identificar riscos, orientar e encaminhar a família."},
+{m:"acs",q:"Durante a visita domiciliar, o ACS percebe sinais de violência contra uma criança. A conduta correta é:",o:["Não fazer nada para não se envolver","Comunicar a equipe de saúde, que deve notificar e acionar o Conselho Tutelar","Brigar com os pais","Contar o caso aos vizinhos"],a:1,e:"Pelo ECA (art. 13), suspeita ou confirmação de maus-tratos deve ser comunicada ao Conselho Tutelar. O ACS leva o caso à equipe."},
+{m:"acs",q:"Sobre as informações que o ACS obtém nas visitas, é correto:",o:["Pode comentar com a vizinhança","Deve manter sigilo, usando-as apenas para o cuidado em saúde","Pode publicar nas redes sociais","Deve contar ao líder religioso do bairro"],a:1,e:"Ética profissional: as informações das famílias são sigilosas e servem somente ao trabalho da equipe."},
+{m:"acs",q:"Na visita, o ACS encontra uma pessoa com tosse há mais de 3 semanas. Deve:",o:["Indicar xarope caseiro","Orientar e encaminhar à UBS para investigação de tuberculose","Ignorar, pois é gripe","Mandar a pessoa direto para o hospital da capital"],a:1,e:"Tosse por 3 semanas ou mais = sintomático respiratório: deve ser investigado para tuberculose na UBS."},
+{m:"acs",q:"O mapeamento do território, identificando áreas de risco, equipamentos sociais e famílias, chama-se:",o:["Territorialização","Hierarquização","Terceirização","Municipalização"],a:0,e:"Territorialização é conhecer e mapear o território para planejar as ações da equipe."},
+{m:"acs",q:"O sistema de informação usado atualmente na Atenção Primária para registrar cadastros e visitas é:",o:["e-SUS APS (SISAB)","SINASC","Cartão de crédito","SIAFI"],a:0,e:"O e-SUS APS alimenta o SISAB, que substituiu o antigo SIAB."},
+{m:"acs",q:"A \"longitudinalidade\" na Atenção Primária significa:",o:["Atender só casos graves","Acompanhar as pessoas ao longo do tempo, criando vínculo","Encaminhar todos para especialistas","Atendimento somente em hospitais"],a:1,e:"Longitudinalidade é o cuidado contínuo ao longo do tempo pela mesma equipe."},
+{m:"acs",q:"Uma família tem idoso acamado, gestante e criança menor de 1 ano. Para o ACS, essa família deve ser considerada:",o:["Sem prioridade","Prioritária para acompanhamento mais frequente","Responsabilidade só do hospital","Fora da microárea"],a:1,e:"Gestantes, crianças pequenas, acamados, hipertensos, diabéticos e pessoas em vulnerabilidade são grupos prioritários."},
+{m:"acs",q:"No Programa Bolsa Família, uma das condicionalidades de saúde acompanhadas pela equipe é:",o:["Fazer academia","Manter o calendário vacinal das crianças em dia e acompanhar crescimento; gestantes fazerem pré-natal","Ter plano de saúde","Doar sangue"],a:1,e:"Condicionalidades de saúde: vacinação e acompanhamento nutricional das crianças e pré-natal das gestantes."},
+{m:"acs",q:"Educação em saúde realizada pelo ACS tem como objetivo:",o:["Substituir a consulta médica","Estimular a autonomia e o autocuidado da população","Vender produtos","Punir quem não segue as orientações"],a:1,e:"A educação em saúde busca que as pessoas entendam e cuidem melhor da própria saúde."},
+{m:"acs",q:"Uma criança está com a vacina atrasada. O ACS deve:",o:["Aplicar a vacina em casa","Orientar a família e encaminhar à UBS para atualizar o esquema","Esperar a próxima campanha","Denunciar à polícia"],a:1,e:"O ACS verifica a caderneta, orienta e encaminha para a sala de vacina; ele não aplica vacinas."},
+{m:"acs",q:"Segundo a Lei 11.350/2006, a atividade do ACS é exercida:",o:["Exclusivamente no hospital","No âmbito do SUS, com ações de prevenção de doenças e promoção da saúde, em visitas domiciliares e ações comunitárias","Somente dentro do consultório","Em empresas privadas"],a:1,e:"O ACS atua em ações domiciliares ou comunitárias, individuais ou coletivas, sob supervisão do gestor."},
+// ---------- Saúde e Prevenção ----------
+{m:"saude",q:"A dengue é transmitida pela picada da:",o:["Fêmea do mosquito Aedes aegypti","Do mosquito Anopheles (prego)","Do barbeiro","Da mosca doméstica"],a:0,e:"A fêmea do Aedes aegypti transmite dengue, zika, chikungunya e febre amarela urbana."},
+{m:"saude",q:"A medida MAIS eficaz para prevenir a dengue é:",o:["Tomar antibiótico","Eliminar recipientes que acumulem água parada","Usar máscara","Ferver o leite"],a:1,e:"Sem criadouros (água parada) o mosquito não se reproduz. Pneus, vasos, garrafas e caixas d'água sem tampa são focos."},
+{m:"saude",q:"Os ovos do Aedes aegypti podem sobreviver sem água por até aproximadamente:",o:["1 dia","1 semana","1 ano","10 anos"],a:2,e:"Os ovos resistem cerca de 1 ano no seco; por isso é preciso esfregar as paredes dos recipientes."},
+{m:"saude",q:"Em caso de suspeita de dengue, o medicamento que NÃO deve ser usado é:",o:["Paracetamol, conforme orientação","Ácido acetilsalicílico (AAS) e anti-inflamatórios","Soro de hidratação","Água"],a:1,e:"AAS e anti-inflamatórios aumentam o risco de sangramento. Deve-se hidratar e procurar a UBS."},
+{m:"saude",q:"A tuberculose é transmitida principalmente:",o:["Pela picada de mosquito","Pelo ar, por gotículas eliminadas ao tossir, falar ou espirrar","Pela água contaminada","Por aperto de mão"],a:1,e:"A TB é transmitida pelas vias aéreas. Ambientes ventilados e iluminados ajudam na prevenção."},
+{m:"saude",q:"O tratamento da tuberculose dura, no mínimo:",o:["7 dias","1 mês","6 meses","5 anos"],a:2,e:"O tratamento básico dura no mínimo 6 meses e não deve ser interrompido. O Tratamento Diretamente Observado (TDO) ajuda na adesão."},
+{m:"saude",q:"A vacina que protege contra as formas graves de tuberculose e é aplicada ao nascer é a:",o:["Tríplice viral","BCG","Pentavalente","Febre amarela"],a:1,e:"BCG: dose única, ao nascer, protege contra formas graves da TB (meníngea e miliar)."},
+{m:"saude",q:"Um sinal característico da hanseníase é:",o:["Febre alta e manchas vermelhas que coçam","Manchas na pele com alteração ou perda de sensibilidade (calor, dor, tato)","Tosse seca","Dor de garganta"],a:1,e:"Hanseníase: manchas esbranquiçadas ou avermelhadas com perda de sensibilidade. Tem cura com a poliquimioterapia (PQT) gratuita no SUS."},
+{m:"saude",q:"Sobre a hanseníase, é correto afirmar:",o:["Não tem cura","Após o início do tratamento, a pessoa deixa de transmitir a doença","Transmite-se por objetos","Deve-se isolar o doente em hospital"],a:1,e:"Logo após iniciar a PQT a pessoa deixa de transmitir. Não é necessário isolamento."},
+{m:"saude",q:"Considera-se hipertensão arterial em adultos a pressão igual ou maior que:",o:["100/60 mmHg","120/80 mmHg","140/90 mmHg","180/120 mmHg"],a:2,e:"Hipertensão: PA ≥ 140/90 mmHg em medidas repetidas. Reduzir sal, praticar atividade física e tomar remédios regularmente."},
+{m:"saude",q:"São sinais clássicos do diabetes:",o:["Muita sede, muita urina, muita fome e perda de peso","Coceira no nariz","Dor no joelho","Febre e tosse"],a:0,e:"Os \"4 Ps\": polidipsia (sede), poliúria (urina), polifagia (fome) e perda de peso."},
+{m:"saude",q:"O Ministério da Saúde recomenda aleitamento materno exclusivo até:",o:["2 meses","4 meses","6 meses","1 ano"],a:2,e:"Exclusivo até 6 meses (sem água, chás ou outros alimentos) e complementado até 2 anos ou mais."},
+{m:"saude",q:"O pré-natal deve, preferencialmente, ser iniciado:",o:["Até a 12ª semana de gestação (1º trimestre)","Apenas no 7º mês","Só quando sentir dor","Depois do parto"],a:0,e:"Captação precoce: iniciar até a 12ª semana. O ACS deve identificar as gestantes e encaminhar à UBS."},
+{m:"saude",q:"O número mínimo de consultas de pré-natal tradicionalmente recomendado pelo Ministério da Saúde é:",o:["2","4","6","12"],a:2,e:"Mínimo de 6 consultas de pré-natal (preferencialmente 1 no 1º trimestre, 2 no 2º e 3 no 3º)."},
+{m:"saude",q:"O teste do pezinho deve ser feito, preferencialmente:",o:["No dia do parto","Entre o 3º e o 5º dia de vida","Com 1 mês","Com 6 meses"],a:1,e:"Triagem neonatal: entre o 3º e o 5º dia de vida."},
+{m:"saude",q:"A vacina contra hepatite B no recém-nascido deve ser aplicada:",o:["Nas primeiras 24 horas de vida, de preferência nas primeiras 12 horas","Com 1 ano","Somente na adolescência","Aos 60 anos"],a:0,e:"A primeira dose (hepatite B) deve ser dada nas primeiras 12 a 24 horas após o nascimento."},
+{m:"saude",q:"A vacina contra o HPV no SUS é indicada para:",o:["Somente mulheres adultas","Meninas e meninos de 9 a 14 anos","Apenas idosos","Bebês ao nascer"],a:1,e:"HPV: meninas e meninos de 9 a 14 anos (além de grupos especiais)."},
+{m:"saude",q:"Sinais de desidratação em criança com diarreia:",o:["Olhos fundos, boca seca, muita sede e pouca urina","Bochechas rosadas","Aumento de peso","Muita saliva"],a:0,e:"Oriente soro de reidratação oral e procure a UBS. Sinais graves (letargia, não consegue beber) = urgência."},
+{m:"saude",q:"Para tratar a água de consumo com hipoclorito de sódio a 2,5%, recomenda-se:",o:["2 gotas por litro e aguardar 30 minutos","1 copo por litro","Ferver por 1 segundo","Colocar sal"],a:0,e:"Orientação do MS: 2 gotas de hipoclorito 2,5% por litro de água, aguardar 30 minutos antes de beber."},
+{m:"saude",q:"A leptospirose é transmitida principalmente pelo contato com:",o:["Urina de ratos, especialmente em enchentes","Picada de mosquito","Ar contaminado","Leite de vaca"],a:0,e:"A bactéria está na urina do rato. Evitar contato com água de enchente e guardar alimentos fechados."},
+{m:"saude",q:"Uma pessoa foi mordida por um cachorro. A primeira orientação é:",o:["Passar pó de café","Lavar bem o ferimento com água e sabão e procurar a UBS","Não fazer nada","Matar o animal imediatamente"],a:1,e:"Lavar com água e sabão e procurar a unidade para avaliar a profilaxia da raiva. Observar o animal por 10 dias, se possível."},
+{m:"saude",q:"A medida mais simples e eficaz para prevenir infecções é:",o:["Higienizar as mãos","Tomar antibiótico","Usar perfume","Usar luvas o tempo todo"],a:0,e:"Lavar as mãos corretamente reduz muito a transmissão de doenças."},
+{m:"saude",q:"O exame citopatológico (Papanicolau) para rastreio do câncer do colo do útero é prioritário para mulheres de:",o:["10 a 20 anos","25 a 64 anos","Acima de 80 anos","Somente gestantes"],a:1,e:"Público prioritário: mulheres de 25 a 64 anos que já iniciaram vida sexual."},
+{m:"saude",q:"Segundo o Estatuto da Pessoa Idosa, é considerada idosa a pessoa com idade:",o:["Igual ou superior a 60 anos","Igual ou superior a 65 anos","Igual ou superior a 70 anos","Acima de 55 anos"],a:0,e:"Lei 10.741/2003: idosa é a pessoa com 60 anos ou mais."},
+{m:"saude",q:"Segundo o ECA, considera-se criança a pessoa até:",o:["10 anos","12 anos incompletos","14 anos","18 anos"],a:1,e:"Criança: até 12 anos incompletos. Adolescente: entre 12 e 18 anos."},
+{m:"saude",q:"A vacina contra a gripe (influenza) deve ser tomada:",o:["Uma vez na vida","Todo ano","A cada 10 anos","Somente na infância"],a:1,e:"O vírus muda, por isso a vacina é anual, priorizando idosos, gestantes, crianças e grupos de risco."},
+{m:"saude",q:"Zika, chikungunya e dengue têm em comum:",o:["O mesmo vetor: Aedes aegypti","São transmitidas pela água","São causadas por bactérias","Têm vacina para toda a população desde o nascimento"],a:0,e:"As três são arboviroses transmitidas pelo Aedes aegypti."},
+{m:"saude",q:"A caderneta da criança serve para:",o:["Registrar apenas o peso ao nascer","Acompanhar crescimento, desenvolvimento e vacinas da criança","Registrar notas escolares","Controlar o Bolsa Família"],a:1,e:"A caderneta registra peso, altura, marcos do desenvolvimento e vacinas; o ACS deve verificá-la nas visitas."},
+{m:"saude",q:"Escabiose (sarna) é causada por:",o:["Ácaro","Vírus","Fungo","Mosquito"],a:0,e:"A escabiose é causada por um ácaro; transmite-se por contato pele a pele e roupas. Tratar todos da casa."},
+// ---------- Português ----------
+{m:"port",q:"Assinale a frase em que o uso da crase está CORRETO:",o:["Vou à farmácia.","Ele começou à trabalhar.","Fiquei frente à frente.","Entreguei o documento à ele."],a:0,e:"Ir A + A farmácia = à. Não há crase antes de verbo, entre palavras repetidas nem antes de pronome pessoal \"ele\"."},
+{m:"port",q:"Assinale a frase CORRETA quanto à concordância:",o:["Fazem dois anos que moro aqui.","Faz dois anos que moro aqui.","Houveram muitos problemas.","Existe muitas pessoas na fila."],a:1,e:"\"Fazer\" indicando tempo é impessoal: fica no singular. \"Houve\" (sentido de existir) também fica no singular; \"existem\" concorda."},
+{m:"port",q:"Assinale a palavra escrita CORRETAMENTE:",o:["Excessão","Exceção","Esceção","Ecxeção"],a:1,e:"Exceção (com X e Ç)."},
+{m:"port",q:"De acordo com o Novo Acordo Ortográfico, está correta a grafia:",o:["Idéia","Ideia","Heróico","Vôo"],a:1,e:"Ditongos abertos \"ei\" e \"oi\" em paroxítonas perderam o acento (ideia, heroico); \"voo\" também perdeu."},
+{m:"port",q:"O plural de \"cidadão\" é:",o:["Cidadões","Cidadães","Cidadãos","Cidadãoes"],a:2,e:"Cidadão → cidadãos (como irmão → irmãos)."},
+{m:"port",q:"Na frase \"A alegria dele foi efêmera\", a palavra destacada significa:",o:["Duradoura","Passageira","Enorme","Falsa"],a:1,e:"Efêmero = de curta duração, passageiro."},
+{m:"port",q:"O antônimo de \"escasso\" é:",o:["Raro","Pouco","Abundante","Pequeno"],a:2,e:"Escasso = pouco; antônimo = abundante."},
+{m:"port",q:"Assinale a alternativa com uso CORRETO de \"mal\" ou \"mau\":",o:["Ele é um mal aluno.","Ela passou mau ontem.","Ele passou mal ontem.","Que mal tempo!"],a:2,e:"Mal é o contrário de bem; mau é o contrário de bom. \"Passou mal\" (bem) / \"mau aluno\" (bom)."},
+{m:"port",q:"Assinale o uso CORRETO dos porquês:",o:["Por que você faltou?","Porque você faltou?","Você faltou porquê?","Não sei o porque."],a:0,e:"Pergunta: por que (separado, sem acento). Fim de frase: por quê. Substantivo: o porquê. Resposta/explicação: porque."},
+{m:"port",q:"Na frase \"Ela caminhou rapidamente até a UBS\", a palavra \"rapidamente\" é:",o:["Adjetivo","Substantivo","Advérbio","Verbo"],a:2,e:"Indica o modo da ação: advérbio de modo."},
+{m:"port",q:"Assinale a frase com pontuação CORRETA:",o:["Os agentes de saúde, visitaram as famílias.","Os agentes de saúde visitaram as famílias.","Os agentes, de saúde visitaram as famílias.","Os agentes de saúde visitaram, as famílias."],a:1,e:"Não se separa sujeito do verbo, nem verbo do complemento, por vírgula."},
+{m:"port",q:"Assinale a frase CORRETA quanto à regência:",o:["Assisti o filme ontem.","Prefiro mais café do que chá.","Assisti ao filme ontem.","Fui no posto de saúde."],a:2,e:"\"Assistir\" (ver) pede preposição A: assistir ao filme. \"Preferir algo a algo\"; \"ir a algum lugar\"."},
+{m:"port",q:"Assinale a frase com colocação pronominal CORRETA:",o:["Não disseram-me nada.","Não me disseram nada.","Me disseram não nada.","Disseram não-me nada."],a:1,e:"Palavras negativas (não, nunca) atraem o pronome para antes do verbo (próclise)."},
+{m:"port",q:"\"É proibido entrada de animais.\" Está correta porque:",o:["O adjetivo fica invariável quando o substantivo não tem artigo","Está errada; deveria ser \"proibida\"","Proibido concorda com animais","É uma regra de crase"],a:0,e:"Sem artigo: \"É proibido entrada\". Com artigo: \"É proibida a entrada\"."},
+{m:"port",q:"Em \"Os moradores, que estavam preocupados, procuraram a UBS\", a oração entre vírgulas:",o:["Restringe o sentido: só alguns moradores estavam preocupados","Explica: todos os moradores estavam preocupados","Indica tempo","Indica causa obrigatória"],a:1,e:"Oração adjetiva entre vírgulas é explicativa: generaliza para todos. Sem vírgulas seria restritiva."},
+{m:"port",q:"A palavra \"saúde\" é acentuada porque:",o:["É oxítona","O \"u\" forma hiato com a vogal anterior","É proparoxítona","Termina em \"e\""],a:1,e:"Sa-ú-de: o U tônico forma hiato e fica sozinho na sílaba, por isso recebe acento."},
+{m:"port",q:"Todas as palavras são proparoxítonas em:",o:["Médico, pública, cômodo","Café, saúde, então","Lápis, útil, fácil","Bebê, você, avô"],a:0,e:"Proparoxítonas têm a sílaba tônica na antepenúltima: MÉ-di-co, PÚ-bli-ca, CÔ-mo-do. Todas são acentuadas."},
+{m:"port",q:"Leia: \"Apesar da chuva, a campanha de vacinação foi um sucesso.\" A expressão \"Apesar da\" indica:",o:["Causa","Concessão (oposição)","Conclusão","Finalidade"],a:1,e:"Apesar de / embora / mesmo que = concessão: algo que poderia impedir, mas não impediu."},
+{m:"port",q:"Na frase \"Embora estivesse cansada, ela concluiu as visitas\", a conjunção \"embora\" pode ser substituída, sem mudar o sentido, por:",o:["Porque","Mesmo que","Portanto","Quando"],a:1,e:"Embora = mesmo que / ainda que (concessivas)."},
+{m:"port",q:"Assinale a alternativa em que \"mas\" foi usado corretamente:",o:["Ela estudou muito, mas não passou.","Ela tem mas livros que eu.","Mas ou menos 10 pessoas.","Quero mas café."],a:0,e:"Mas = porém (oposição). Mais = quantidade/intensidade."},
+// ---------- Matemática ----------
+{m:"mat",q:"Quanto é 20% de 350?",o:["35","70","50","700"],a:1,e:"20% = 0,20 × 350 = 70. Dica: 10% de 350 = 35; 20% = 2 × 35 = 70."},
+{m:"mat",q:"Se 5 agentes visitam 60 casas por dia, quantas casas 8 agentes visitarão, no mesmo ritmo?",o:["80","90","96","100"],a:2,e:"Regra de três: 60 ÷ 5 = 12 casas por agente. 12 × 8 = 96."},
+{m:"mat",q:"Quanto é 3/4 de 120?",o:["30","80","90","100"],a:2,e:"120 ÷ 4 = 30; 30 × 3 = 90."},
+{m:"mat",q:"Um capital de R$ 1.000,00 aplicado a juros simples de 2% ao mês, durante 5 meses, rende de juros:",o:["R$ 20,00","R$ 50,00","R$ 100,00","R$ 200,00"],a:2,e:"J = C × i × t = 1000 × 0,02 × 5 = 100."},
+{m:"mat",q:"A média aritmética de 7, 8, 6 e 9 é:",o:["7","7,5","8","30"],a:1,e:"(7+8+6+9) ÷ 4 = 30 ÷ 4 = 7,5."},
+{m:"mat",q:"2,5 litros correspondem a quantos mililitros?",o:["25 mL","250 mL","2.500 mL","25.000 mL"],a:2,e:"1 L = 1.000 mL, então 2,5 × 1.000 = 2.500 mL."},
+{m:"mat",q:"Uma visita durou 1h45min e outra 2h30min. O tempo total foi:",o:["3h75min","4h15min","4h05min","3h15min"],a:1,e:"1h + 2h = 3h; 45 + 30 = 75 min = 1h15min. Total: 4h15min."},
+{m:"mat",q:"Um produto de R$ 200,00 teve desconto de 15%. Qual o preço final?",o:["R$ 185,00","R$ 170,00","R$ 150,00","R$ 30,00"],a:1,e:"15% de 200 = 30. 200 − 30 = 170."},
+{m:"mat",q:"Resolva: 2x + 5 = 17",o:["x = 5","x = 6","x = 11","x = 22"],a:1,e:"2x = 17 − 5 = 12, então x = 6."},
+{m:"mat",q:"Qual a área de um terreno retangular de 8 m por 5 m?",o:["13 m²","26 m²","40 m²","80 m²"],a:2,e:"Área do retângulo = base × altura = 8 × 5 = 40 m². (Perímetro seria 26 m.)"},
+{m:"mat",q:"Numa turma há 12 meninas e 18 meninos. A razão entre meninas e meninos é:",o:["2/3","3/2","12/30","1/2"],a:0,e:"12/18, simplificando por 6 = 2/3."},
+{m:"mat",q:"Um paciente toma um remédio a cada 4 horas e outro a cada 6 horas. Se tomou os dois juntos às 8h, quando tomará juntos novamente?",o:["Às 10h","Às 14h","Às 20h","Às 24h"],a:2,e:"MMC(4, 6) = 12 horas. 8h + 12h = 20h."},
+{m:"mat",q:"Uma criança deve tomar 5 mL de xarope a cada 8 horas durante 7 dias. Quantos mL serão usados no total?",o:["35 mL","56 mL","105 mL","120 mL"],a:2,e:"A cada 8 h = 3 vezes por dia. 3 × 7 = 21 doses × 5 mL = 105 mL."},
+{m:"mat",q:"Em uma microárea com 600 pessoas, 45% são mulheres. Quantas são mulheres?",o:["245","270","300","330"],a:1,e:"10% de 600 = 60; 40% = 240; 5% = 30. 240 + 30 = 270."},
+{m:"mat",q:"Quanto é 0,25 em fração irredutível?",o:["1/2","1/4","2/5","25/10"],a:1,e:"0,25 = 25/100 = 1/4."},
+{m:"mat",q:"Um ACS visitou 18 famílias de um total de 24. Que porcentagem ele visitou?",o:["65%","70%","75%","80%"],a:2,e:"18 ÷ 24 = 0,75 = 75%."},
+{m:"mat",q:"Se 3 kg de arroz custam R$ 18,00, quanto custam 5 kg?",o:["R$ 25,00","R$ 28,00","R$ 30,00","R$ 36,00"],a:2,e:"18 ÷ 3 = R$ 6,00 por kg. 6 × 5 = R$ 30,00."},
+{m:"mat",q:"Quanto é (−3) × (−4) + 2?",o:["−10","10","14","−14"],a:2,e:"(−3) × (−4) = +12 (sinais iguais dão positivo). 12 + 2 = 14."},
+{m:"mat",q:"Quantos minutos há em 3 horas e meia?",o:["180","200","210","350"],a:2,e:"3 × 60 = 180 + 30 = 210 minutos."},
+{m:"mat",q:"O dobro de um número somado a 10 dá 50. Qual é o número?",o:["15","20","25","30"],a:1,e:"2x + 10 = 50 → 2x = 40 → x = 20."}
+];
+Q.forEach((x,i)=>x.id=i);
+
+// ===================== RESUMOS =====================
+const RESUMOS = [
+["SUS: princípios e leis",`
+<h3>Constituição Federal (arts. 196 a 200)</h3>
+<ul class="res"><li><b>Art. 196:</b> saúde é <b>direito de todos e dever do Estado</b>.</li>
+<li><b>Art. 198:</b> o SUS é uma rede regionalizada e hierarquizada. Suas diretrizes são descentralização, atendimento integral e participação da comunidade.</li>
+<li><b>Art. 198 §4º:</b> ACS e ACE são admitidos por <b>processo seletivo público</b>.</li>
+<li><b>Art. 199:</b> a iniciativa privada participa de forma <b>complementar</b>, com preferência para entidades filantrópicas e sem fins lucrativos.</li></ul>
+<h3>Princípios</h3>
+<ul class="res"><li><b>Universalidade:</b> atende todos.</li><li><b>Integralidade:</b> a pessoa é vista como um todo, da prevenção à cura.</li><li><b>Equidade:</b> mais para quem mais precisa.</li></ul>
+<h3>Diretrizes organizativas</h3>
+<p>Descentralização (direção única em cada esfera), regionalização, hierarquização e participação popular.</p>
+<h3>Lei 8.080/1990 (Lei Orgânica)</h3>
+<p>Trata da promoção, proteção e recuperação da saúde e da organização dos serviços. Os <b>determinantes da saúde</b> incluem alimentação, moradia, saneamento, renda, educação, trabalho, lazer e transporte.</p>
+<p><b>Vigilância epidemiológica</b> acompanha as doenças. <b>Vigilância sanitária</b> fiscaliza produtos e locais.</p>
+<h3>Lei 8.142/1990</h3>
+<ul class="res"><li>Trata da participação da comunidade e da transferência de recursos.</li>
+<li><b>Conferência de Saúde:</b> reúne-se a cada <b>4 anos</b>.</li>
+<li><b>Conselho de Saúde:</b> é <b>permanente e deliberativo</b>.</li>
+<li>Os usuários têm <b>50%</b> das vagas (paridade).</li></ul>`],
+["Lei do ACS (11.350/2006)",`
+<ul class="res"><li>Regulamenta o ACS e o ACE e foi alterada pela <b>Lei 13.595/2018</b>.</li>
+<li><b>Requisitos do ACS:</b><ul><li>residir na área desde a <b>publicação do edital</b>;</li><li>concluir o curso de formação inicial de no mínimo <b>40 h</b>;</li><li>ter <b>ensino médio</b> completo.</li></ul></li>
+<li><b>Jornada:</b> 40 horas semanais.</li>
+<li><b>Piso (EC 120/2022):</b> no mínimo <b>2 salários mínimos</b>.</li>
+<li>O ACS atua no SUS com prevenção de doenças e promoção da saúde, em visitas domiciliares e ações comunitárias.</li></ul>`],
+["Atenção Básica (PNAB 2017)",`
+<ul class="res"><li>A Atenção Básica é a <b>porta de entrada preferencial</b> do SUS.</li>
+<li><b>eSF mínima:</b> médico, enfermeiro, auxiliar ou técnico de enfermagem e ACS.</li>
+<li>Cada ACS acompanha no <b>máximo 750 pessoas</b>.</li>
+<li>O território é dividido em <b>microáreas</b>, uma por ACS.</li>
+<li><b>Atributos:</b> primeiro contato, <b>longitudinalidade</b> (vínculo ao longo do tempo), integralidade e coordenação do cuidado.</li>
+<li><b>Atribuições do ACS:</b><ul><li>cadastrar todas as famílias e manter o cadastro atualizado;</li><li>fazer visitas domiciliares;</li><li>orientar a população;</li><li>encaminhar à UBS;</li><li>acompanhar os grupos prioritários.</li></ul></li>
+<li><b>Sistema de registro:</b> e-SUS APS / SISAB, que substituiu o antigo SIAB.</li>
+<li><b>Sigilo:</b> as informações das famílias são confidenciais.</li></ul>`],
+["Doenças importantes",`
+<ul class="res"><li><b>Dengue, zika e chikungunya:</b> transmitidas pela fêmea do <i>Aedes aegypti</i>. A prevenção é eliminar a água parada; os ovos resistem cerca de 1 ano. Não usar AAS nem anti-inflamatórios.</li>
+<li><b>Tuberculose:</b> transmitida pelo ar. Tosse por <b>3 semanas ou mais</b> deve ser investigada. O tratamento dura <b>no mínimo 6 meses</b>, com TDO. A vacina é a BCG.</li>
+<li><b>Hanseníase:</b> manchas com <b>perda de sensibilidade</b>. Tem cura com a PQT e deixa de transmitir depois que o tratamento começa.</li>
+<li><b>Hipertensão:</b> pressão ≥ 140/90 mmHg.</li>
+<li><b>Diabetes:</b> muita sede, muita urina, muita fome e perda de peso.</li>
+<li><b>Leptospirose:</b> urina de rato, principalmente em enchentes.</li>
+<li><b>Raiva:</b> lavar a mordida com água e sabão e procurar a UBS.</li>
+<li><b>Escabiose:</b> causada por ácaro. Tratar todos da casa.</li></ul>`],
+["Mulher, criança e idoso",`
+<ul class="res"><li><b>Pré-natal:</b> começar até a <b>12ª semana</b>, com no mínimo <b>6 consultas</b>.</li>
+<li><b>Aleitamento:</b> exclusivo até <b>6 meses</b> e complementado até 2 anos ou mais.</li>
+<li><b>Teste do pezinho:</b> do <b>3º ao 5º dia</b> de vida.</li>
+<li><b>Ao nascer:</b> BCG e hepatite B (esta nas primeiras 12 a 24 h).</li>
+<li><b>HPV:</b> meninas e meninos de 9 a 14 anos. <b>Gripe:</b> vacina todo ano.</li>
+<li><b>Papanicolau:</b> mulheres de 25 a 64 anos.</li>
+<li><b>Diarreia:</b> desidratação aparece como olhos fundos, boca seca e muita sede. Dar soro de reidratação oral.</li>
+<li><b>Água:</b> 2 gotas de hipoclorito 2,5% por litro e esperar 30 minutos.</li>
+<li><b>ECA:</b> criança até 12 anos incompletos; adolescente de 12 a 18. Em caso de violência, acionar o <b>Conselho Tutelar</b>.</li>
+<li><b>Pessoa idosa:</b> 60 anos ou mais.</li>
+<li><b>Bolsa Família:</b> exige vacinas em dia, acompanhamento do crescimento e pré-natal.</li></ul>`],
+["Português: dicas rápidas",`
+<ul class="res"><li><b>Crase:</b> nunca antes de verbo, de pronome pessoal (ele, ela) ou entre palavras repetidas. Use o teste: se trocar por masculino vira \"ao\", tem crase (vou à farmácia → vou ao mercado).</li>
+<li><b>Haver e fazer</b> com sentido de existir ou de tempo ficam no <b>singular</b>: houve problemas; faz dois anos.</li>
+<li><b>Mal</b> é o contrário de bem; <b>mau</b> é o contrário de bom.</li>
+<li><b>Porquês:</b> por que (pergunta); por quê (fim de frase); porque (resposta); o porquê (substantivo).</li>
+<li><b>Mas</b> = porém; <b>mais</b> = quantidade.</li>
+<li><b>Vírgula:</b> nunca entre o sujeito e o verbo.</li>
+<li><b>Não, nunca</b> atraem o pronome: \"não me disse\".</li>
+<li><b>Concessão:</b> embora, apesar de, mesmo que.</li>
+<li><b>Acordo Ortográfico:</b> ideia, heroico e voo ficaram sem acento.</li></ul>`],
+["Matemática: fórmulas",`
+<ul class="res"><li><b>Porcentagem:</b> ache 10% (divida por 10) e combine. Exemplo: 15% = 10% + 5%.</li>
+<li><b>Regra de três:</b> descubra quanto vale 1 unidade e multiplique.</li>
+<li><b>Juros simples:</b> J = C × i × t, com a taxa em decimal (2% = 0,02).</li>
+<li><b>Média:</b> some tudo e divida pela quantidade.</li>
+<li><b>Área do retângulo:</b> base × altura. <b>Perímetro:</b> soma dos lados.</li>
+<li><b>MMC:</b> use quando coisas se repetem juntas (remédios, plantões).</li>
+<li><b>Unidades:</b> 1 L = 1.000 mL; 1 h = 60 min; 1 kg = 1.000 g.</li>
+<li><b>Sinais:</b> sinais iguais dão resultado positivo; sinais diferentes dão negativo.</li></ul>`]
+];
+
+// ===================== ESTADO =====================
+const PROVA = new Date(2026,11,13,8,0,0);
+const KEY = "acs-pirapozinho-v1";
+let S = {st:{}};
+try{ const r = localStorage.getItem(KEY); if(r) S = JSON.parse(r); }catch(e){}
+if(!S.st) S.st={};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function record(id, ok){
+  const s = S.st[id] || {c:0,w:0};
+  ok ? s.c++ : s.w++; s.last = ok; S.st[id]=s; save();
+}
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const L = "ABCDE";
+const $ = h => { document.getElementById("app").innerHTML = h; window.scrollTo(0,0); };
+
+// ===================== NAVEGAÇÃO =====================
+const TABS = [["inicio","Início"],["praticar","Praticar"],["simulado","Simulado"],["erros","Meus erros"],["resumos","Resumos"],["plano","Plano"]];
+let tab = "inicio", timerId = null;
+function nav(t){
+  if(timerId && t!=="simulado"){ if(!confirm("Sair do simulado? O progresso dele será perdido.")) return; clearInterval(timerId); timerId=null; }
+  tab=t;
+  document.getElementById("nav").innerHTML = TABS.map(([k,n])=>`<button class="${k===t?'on':''}" onclick="nav('${k}')">${n}</button>`).join("");
+  ({inicio,praticar,simulado,erros,resumos,plano})[t]();
+}
+
+// ===================== INÍCIO =====================
+function diasFalta(){ const h=new Date(); h.setHours(0,0,0,0); const p=new Date(PROVA); p.setHours(0,0,0,0); return Math.round((p-h)/864e5); }
+function statsMat(m){
+  const qs = Q.filter(x=>!m||x.m===m); let resp=0,c=0,w=0;
+  qs.forEach(x=>{const s=S.st[x.id]; if(s){resp++; c+=s.c; w+=s.w;}});
+  return {total:qs.length, resp, pct: c+w ? Math.round(100*c/(c+w)) : null};
+}
+function inicio(){
+  const d = diasFalta(), g = statsMat();
+  const nErros = Q.filter(x=>S.st[x.id] && S.st[x.id].last===false).length;
+  $(`<div class="card"><div class="row"><div><div class="big">${d>0?d:(d===0?"Hoje!":"—")}</div><div class="muted">${d>0?"dias até a prova (13/12/2026)":(d===0?"Boa prova! Você consegue 💚":"A prova já passou")}</div></div>
+  <div style="text-align:right"><div class="big">${g.pct===null?"–":g.pct+"%"}</div><div class="muted">de acertos</div></div></div>
+  <div class="bar"><i style="width:${Math.round(100*g.resp/g.total)}%"></i></div>
+  <div class="muted" style="margin-top:4px">${g.resp} de ${g.total} questões já respondidas</div></div>
+  <div class="card"><h2>Comece por aqui</h2>
+   <button class="btn" onclick="nav('praticar')">Praticar questões</button>
+   <button class="btn sec" onclick="nav('simulado')">Fazer simulado</button>
+   ${nErros?`<button class="btn sec" onclick="nav('erros')">Refazer ${nErros} erro${nErros>1?"s":""}</button>`:""}
+  </div>
+  <div class="card"><h2>Desempenho por matéria</h2>
+  ${Object.entries(MATERIAS).map(([k,n])=>{const s=statsMat(k);return `<div style="margin:10px 0"><div class="row"><span>${n}</span><span class="muted">${s.pct===null?"ainda não praticou":s.pct+"% acertos · "+s.resp+"/"+s.total}</span></div><div class="bar"><i style="width:${s.pct||0}%;background:${s.pct===null?'var(--line)':s.pct>=70?'var(--ok)':s.pct>=50?'var(--warn)':'var(--bad)'}"></i></div></div>`}).join("")}
+  <p class="muted">Verde: 70% ou mais. Amarelo: de 50% a 69%. Vermelho: abaixo de 50%. Foque nas matérias vermelhas.</p>
+  <button class="btn sec" onclick="if(confirm('Apagar todo o progresso?')){S={st:{}};save();inicio();}">Zerar progresso</button></div>`);
+}
+
+// ===================== PRATICAR =====================
+let P = null;
+function praticar(){
+  $(`<div class="card"><h2>Escolha a matéria</h2><p class="muted">Você responde e já vê se acertou, com a explicação.</p>
+  <div class="grid">
+  <button class="subj" onclick="startPratica(null)"><b>Todas misturadas</b><span class="muted">${Q.length} questões</span></button>
+  ${Object.entries(MATERIAS).map(([k,n])=>`<button class="subj" onclick="startPratica('${k}')"><b>${n}</b><span class="muted">${Q.filter(x=>x.m===k).length} questões</span></button>`).join("")}
+  </div></div>`);
+}
+function startPratica(m, lista){
+  const qs = lista || shuffle(Q.filter(x=>!m||x.m===m));
+  P = {qs, i:0, ok:0, done:false, titulo: lista?"Refazendo erros":(m?MATERIAS[m]:"Todas as matérias")};
+  showP();
+}
+function showP(){
+  const x = P.qs[P.i];
+  $(`<div class="card"><div class="row"><span class="tag">${MATERIAS[x.m]}</span><span class="muted">${P.i+1} / ${P.qs.length} · ${P.ok} acertos</span></div>
+  <p class="q">${x.q}</p>
+  <div id="opts">${x.o.map((o,j)=>`<button class="opt" onclick="answerP(${j})"><b>${L[j]})</b>${o}</button>`).join("")}</div>
+  <div id="fb"></div></div>
+  <button class="btn sec" onclick="${tab==='erros'?"nav('erros')":"nav('praticar')"}">Voltar</button>`);
+}
+function answerP(j){
+  if(P.done) return; P.done=true;
+  const x=P.qs[P.i], ok = j===x.a; if(ok) P.ok++;
+  record(x.id, ok);
+  document.querySelectorAll("#opts .opt").forEach((b,k)=>{ if(k===x.a) b.classList.add("ok"); else if(k===j) b.classList.add("bad"); b.disabled=true; });
+  const last = P.i===P.qs.length-1;
+  document.getElementById("fb").innerHTML = `<div class="exp"><b>${ok?"✅ Acertou!":"❌ Errou. Resposta: "+L[x.a]}</b><br>${x.e}</div>
+   <button class="btn" style="margin-top:12px" onclick="${last?"fimP()":"nextP()"}">${last?"Ver resultado":"Próxima →"}</button>`;
+  document.getElementById("fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function nextP(){ P.i++; P.done=false; showP(); }
+function fimP(){
+  const pct = Math.round(100*P.ok/P.qs.length);
+  $(`<div class="card"><h2>${P.titulo}: resultado</h2><div class="big">${pct}%</div><p>${P.ok} acertos de ${P.qs.length} questões.</p>
+  <p class="muted">${pct>=70?"Muito bem! Continue assim.":"Revise os resumos dessa matéria e refaça os erros."}</p>
+  <button class="btn" onclick="nav('praticar')">Praticar mais</button><button class="btn sec" onclick="nav('erros')">Ver meus erros</button></div>`);
+}
+
+// ===================== SIMULADO =====================
+let SIM = null;
+function simulado(){
+  if(SIM && timerId){ showSim(); return; }
+  $(`<div class="card"><h2>Simulado</h2>
+  <p>Questões sorteadas de todas as matérias, sem mostrar a resposta na hora, como na prova. No final aparecem a nota e a correção comentada.</p>
+  <p class="muted">Dica: faça sem consultar nada e no mesmo horário da prova, para treinar o ritmo.</p>
+  <button class="btn" onclick="startSim(40,180)">Completo: 40 questões · 3 h</button>
+  <button class="btn sec" onclick="startSim(20,60)">Rápido: 20 questões · 1 h</button></div>`);
+}
+function startSim(n, min){
+  // pega questões proporcionais por matéria
+  const por = {}; Object.keys(MATERIAS).forEach(k=>por[k]=shuffle(Q.filter(x=>x.m===k)));
+  const qs=[]; let k=0; const ks=Object.keys(por);
+  while(qs.length<Math.min(n,Q.length)){ const m=ks[k%ks.length]; if(por[m].length) qs.push(por[m].pop()); k++; }
+  SIM = {qs:shuffle(qs), r:Array(qs.length).fill(null), i:0, fim:Date.now()+min*60000};
+  timerId = setInterval(tick,1000); showSim();
+}
+function tick(){
+  const left = SIM.fim-Date.now(); const el=document.getElementById("tm");
+  if(left<=0){ clearInterval(timerId); timerId=null; alert("Tempo esgotado!"); fimSim(); return; }
+  if(el){ const s=Math.floor(left/1000); el.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+}
+function showSim(){
+  const x=SIM.qs[SIM.i];
+  $(`<div class="card"><div class="row"><b>Questão ${SIM.i+1} de ${SIM.qs.length}</b><span class="timer">⏱ <span id="tm">…</span></span></div>
+  <div class="dots">${SIM.qs.map((_,k)=>`<span class="${SIM.r[k]!==null?'a':''} ${k===SIM.i?'cur':''}" onclick="SIM.i=${k};showSim()">${k+1}</span>`).join("")}</div>
+  <p class="q">${x.q}</p>
+  ${x.o.map((o,j)=>`<button class="opt ${SIM.r[SIM.i]===j?'sel':''}" onclick="SIM.r[SIM.i]=${j};showSim()"><b>${L[j]})</b>${o}</button>`).join("")}
+  <div class="row" style="margin-top:10px"><span>
+  <button class="btn sec" ${SIM.i===0?"disabled":""} onclick="SIM.i--;showSim()">← Anterior</button>
+  <button class="btn sec" ${SIM.i===SIM.qs.length-1?"disabled":""} onclick="SIM.i++;showSim()">Próxima →</button></span>
+  <button class="btn" onclick="if(confirm('Entregar o simulado? '+SIM.r.filter(v=>v===null).length+' sem resposta.'))fimSim()">Entregar</button></div></div>`);
+  tick();
+}
+function fimSim(){
+  if(timerId){clearInterval(timerId);timerId=null;}
+  let ok=0; SIM.qs.forEach((x,k)=>{ const c=SIM.r[k]===x.a; if(c) ok++; if(SIM.r[k]!==null) record(x.id,c); });
+  const pct=Math.round(100*ok/SIM.qs.length);
+  const porM={}; SIM.qs.forEach((x,k)=>{porM[x.m]=porM[x.m]||[0,0]; porM[x.m][1]++; if(SIM.r[k]===x.a) porM[x.m][0]++;});
+  $(`<div class="card"><h2>Resultado do simulado</h2><div class="big">${ok} / ${SIM.qs.length}</div><p>${pct}% de acertos</p>
+  ${Object.entries(porM).map(([m,[a,t]])=>`<div class="row"><span>${MATERIAS[m]}</span><span>${a}/${t}</span></div>`).join("")}
+  <p><button class="btn" onclick="SIM=null;nav('simulado')">Novo simulado</button></p></div>
+  <h2>Correção</h2>
+  ${SIM.qs.map((x,k)=>{const r=SIM.r[k];return `<div class="card"><span class="tag">${MATERIAS[x.m]}</span> <b>${k+1}.</b> ${x.q}
+   ${x.o.map((o,j)=>`<div class="opt ${j===x.a?'ok':(j===r?'bad':'')}"><b>${L[j]})</b>${o}</div>`).join("")}
+   ${r===null?'<p class="muted">Sem resposta</p>':''}<div class="exp">${x.e}</div></div>`}).join("")}`);
+}
+
+// ===================== ERROS =====================
+function erros(){
+  const qs = Q.filter(x=>S.st[x.id] && S.st[x.id].last===false);
+  if(!qs.length){ $(`<div class="card"><h2>Meus erros</h2><p>Nenhum erro pendente. 🎉</p><p class="muted">As questões que você errar aparecem aqui até você acertá-las.</p><button class="btn" onclick="nav('praticar')">Praticar</button></div>`); return; }
+  $(`<div class="card"><h2>Meus erros (${qs.length})</h2><p class="muted">Ao acertar uma questão, ela sai desta lista.</p>
+  <button class="btn" onclick="startPratica(null, shuffle(Q.filter(x=>S.st[x.id]&&S.st[x.id].last===false)))">Refazer todos</button></div>
+  ${qs.map(x=>`<details><summary>${x.q}</summary><p><b>Resposta: ${L[x.a]}) ${x.o[x.a]}</b></p><div class="exp">${x.e}</div></details>`).join("")}`);
+}
+
+// ===================== RESUMOS =====================
+function resumos(){
+  $(`<div class="card"><h2>Resumos</h2><p class="muted">Leia antes de praticar e revise nos dias antes da prova.</p></div>
+  ${RESUMOS.map(([t,h])=>`<details><summary>${t}</summary>${h}</details>`).join("")}`);
+}
+
+// ===================== PLANO =====================
+const PLANO = [
+ ["30/11","Ler o resumo de SUS e fazer as questões de SUS e Legislação"],
+ ["01/12","Ler o resumo da Lei do ACS e da PNAB e fazer as questões do Trabalho do ACS"],
+ ["02/12","Ler o resumo de Doenças e fazer as questões de Saúde e Prevenção"],
+ ["03/12","Ler o resumo de Mulher, criança e idoso e refazer as questões de Saúde"],
+ ["04/12","Português: ler as dicas e fazer as questões"],
+ ["05/12","Matemática: ler as fórmulas e fazer as questões"],
+ ["06/12","Simulado rápido (20 questões) e revisão dos erros"],
+ ["07/12","Simulado completo (40 questões, 3 h)"],
+ ["08/12","Refazer todos os erros e reler os resumos das matérias em vermelho"],
+ ["09/12","Específicos: SUS, ACS e Saúde (todas as questões de novo)"],
+ ["10/12","Português e Matemática: refazer os erros"],
+ ["11/12","Último simulado completo"],
+ ["12/12","Dia leve: ler os resumos, separar documento e caneta e dormir cedo"],
+ ["13/12","DIA DA PROVA: chegar cedo, ler cada questão com calma e não deixar nenhuma em branco 💚"]
+];
+function plano(){
+  const h=new Date(), hoje=String(h.getDate()).padStart(2,"0")+"/"+String(h.getMonth()+1).padStart(2,"0");
+  $(`<div class="card"><h2>Plano de estudos até a prova</h2><p class="muted">Cerca de 1 a 2 horas por dia. O dia de hoje aparece destacado.</p>
+  <ol class="plan">${PLANO.map(([d,t])=>`<li class="${d===hoje?'today':''}"><b>${d}</b>: ${t}</li>`).join("")}</ol></div>`);
+}
+
+nav("inicio");
+</script>
+</body>
+</html>
